@@ -3093,6 +3093,61 @@ snapshot_ui!(marker_set_then_remove_by_name, || {
     state
 });
 
+snapshot_ui!(marker_deletion_undo, || {
+    let wave_path = get_project_root()
+        .unwrap()
+        .join("examples")
+        .join("counter.vcd")
+        .try_into()
+        .unwrap();
+    let mut state = SystemState::new_default_config()
+        .unwrap()
+        .with_params(StartupParams {
+            waves: Some(WaveSource::File(wave_path)),
+            wcp_initiate: None,
+            startup_commands: vec![],
+        });
+
+    wait_for_waves_fully_loaded(&mut state, 10);
+
+    state.add_batch_commands(vec![
+        "marker_set m0 200".to_string(),
+        "marker_remove m0".to_string(),
+        "undo".to_string(),
+    ]);
+    wait_for_waves_fully_loaded(&mut state, 10);
+    state.update(Message::SetCursorWindowVisible(true));
+
+    state
+});
+
+snapshot_ui!(marker_add_undo, || {
+    let wave_path = get_project_root()
+        .unwrap()
+        .join("examples")
+        .join("counter.vcd")
+        .try_into()
+        .unwrap();
+    let mut state = SystemState::new_default_config()
+        .unwrap()
+        .with_params(StartupParams {
+            waves: Some(WaveSource::File(wave_path)),
+            wcp_initiate: None,
+            startup_commands: vec![],
+        });
+
+    wait_for_waves_fully_loaded(&mut state, 10);
+
+    state.add_batch_commands(vec![
+        "marker_set m0 200".to_string(),
+        "undo".to_string(),
+    ]);
+    wait_for_waves_fully_loaded(&mut state, 10);
+    state.update(Message::SetCursorWindowVisible(true));
+
+    state
+});
+
 // FIXME Known to produce unexpected results (does not remove marker)
 // as characters after a # are stripped as comments from batch commands
 // before reaching marker parser.
