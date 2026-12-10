@@ -3093,6 +3093,40 @@ snapshot_ui!(marker_set_then_remove_by_name, || {
     state
 });
 
+snapshot_ui!(marker_set_to_cursor, || {
+    let wave_path = get_project_root()
+        .unwrap()
+        .join("examples")
+        .join("counter.vcd")
+        .try_into()
+        .unwrap();
+    let mut state = SystemState::new_default_config()
+        .unwrap()
+        .with_params(StartupParams {
+            waves: Some(WaveSource::File(wave_path)),
+            wcp_initiate: None,
+            startup_commands: vec![],
+        });
+
+    wait_for_waves_fully_loaded(&mut state, 10);
+
+    state.add_batch_commands(vec![
+        "cursor_set 200".to_string(),
+        "marker_set m0".to_string(),
+    ]);
+    wait_for_waves_fully_loaded(&mut state, 10);
+
+    let waves = state.user.waves.as_ref().expect("counter waveform loaded");
+    let expected_time = BigInt::from(200);
+    assert_eq!(waves.cursor.as_ref(), Some(&expected_time));
+    let marker_id = waves.resolve_marker_name("m0").expect("marker m0 created");
+    assert_eq!(waves.numbered_marker_time(marker_id), &expected_time);
+
+    state.update(Message::SetCursorWindowVisible(true));
+
+    state
+});
+
 snapshot_ui!(marker_deletion_undo, || {
     let wave_path = get_project_root()
         .unwrap()

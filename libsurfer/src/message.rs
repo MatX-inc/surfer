@@ -392,7 +392,7 @@ pub enum Message {
     // stripped as comments before being parsed.
     ResolveMarkerSet {
         name: String,
-        time: BigInt,
+        time: Option<BigInt>,
     },
     /// Set a marker at a specific position.
     ///

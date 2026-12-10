@@ -1682,6 +1682,8 @@ impl SystemState {
             }
             Message::ResolveMarkerSet { name, time } => {
                 let marker_id = self.user.waves.as_ref()?.resolve_marker_name(&name);
+                let waves = self.user.waves.as_ref()?;
+                let time = time.or_else(|| waves.cursor.clone())?;
                 let msg = match marker_id {
                     Some(id) => Message::SetMarker { id, time },
                     None => Message::AddMarker {

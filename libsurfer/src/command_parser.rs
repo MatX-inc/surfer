@@ -1152,17 +1152,20 @@ pub(crate) fn get_parser(state: &SystemState) -> Command<Message> {
                     Box::new(move |name, _| {
                         let name = name.to_owned();
 
-                        Some(Command::NonTerminal(
-                            ParamGreed::Word,
+                        optional_single_word(
                             vec![],
-                            Box::new(move |time_str, _| {
-                                let time = time_str.parse().ok()?;
+                            Box::new(move |time_str| {
+                                let time = if time_str.trim().is_empty() {
+                                    None
+                                } else {
+                                    Some(time_str.parse().ok()?)
+                                };
                                 Some(Command::Terminal(Message::ResolveMarkerSet {
                                     name: name.clone(),
                                     time,
                                 }))
                             }),
-                        ))
+                        )
                     }),
                 )),
                 "marker_set_at" => {
