@@ -1717,7 +1717,7 @@ impl SystemState {
             }
             Message::RemoveMarker(id) => {
                 if !self.user.waves.as_ref()?.contains_marker(id) {
-                    return None
+                    return None;
                 }
                 self.save_current_canvas("Remove marker".into());
                 let waves = self.user.waves.as_mut()?;

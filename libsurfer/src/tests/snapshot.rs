@@ -3138,10 +3138,7 @@ snapshot_ui!(marker_add_undo, || {
 
     wait_for_waves_fully_loaded(&mut state, 10);
 
-    state.add_batch_commands(vec![
-        "marker_set m0 200".to_string(),
-        "undo".to_string(),
-    ]);
+    state.add_batch_commands(vec!["marker_set m0 200".to_string(), "undo".to_string()]);
     wait_for_waves_fully_loaded(&mut state, 10);
     state.update(Message::SetCursorWindowVisible(true));
 
@@ -3165,12 +3162,19 @@ snapshot_ui!(can_undo_after_invalid_marker_removal, || {
 
     wait_for_waves_fully_loaded(&mut state, 10);
 
-    state.add_batch_commands(vec![
-        "marker_set m0 2000".to_string(),
-        "undo".to_string(),
-        "marker_remove m4".to_string(),
-        "redo".to_string(),
+    // Need to do commands so that it exercises the remove marker code. Otherwise it gets filtered
+    // out earlier it seems.
+    state.add_batch_messages([
+        Message::AddMarker {
+            time: BigInt::from(2000),
+            name: Some("m0".into()),
+            move_focus: true,
+        },
+        Message::Undo(1),
+        Message::ResolveMarkerRemove("#4".into()),
+        Message::Redo(1),
     ]);
+
     wait_for_waves_fully_loaded(&mut state, 10);
     state.update(Message::SetCursorWindowVisible(true));
 
